@@ -6,7 +6,7 @@ import type { HazerTheme } from '../theme/themes';
 type Field = { key: string; label: string; hint?: string; kind?: 'number' | 'list' | 'multiline' };
 const definitions: Record<string, { title: string; fields: Field[] }> = {
   groups: { title: 'گروه‌ها', fields: [
-    {key:'name',label:'نام گروه'}, {key:'platform',label:'سرویس (manual / rubika / shad)',hint:'manual'},
+    {key:'name',label:'نام گروه'}, {key:'platform',label:'پلتفرم دسکتاپ (روبیکا یا شاد)',hint:'روبیکا'},
     {key:'external_id',label:'شناسه بیرونی (اختیاری)'}, {key:'notes',label:'توضیحات',kind:'multiline'}
   ]},
   polls: { title: 'نظرسنجی‌ها', fields: [
@@ -20,7 +20,7 @@ const definitions: Record<string, { title: string; fields: Field[] }> = {
     {key:'start_time',label:'شروع',hint:'08:00'}, {key:'end_time',label:'پایان',hint:'09:00'}
   ]},
   rules: { title: 'قوانین کلیدواژه', fields: [
-    {key:'title',label:'نام قانون'}, {key:'include_keywords',label:'کلیدواژه‌های مجاز با ویرگول',kind:'list'},
+    {key:'title',label:'نام قانون'}, {key:'group_id',label:'شناسه گروه (اختیاری)',kind:'number'}, {key:'include_keywords',label:'کلیدواژه‌های مجاز با ویرگول',kind:'list'},
     {key:'exclude_keywords',label:'کلیدواژه‌های ممنوع با ویرگول',kind:'list'}, {key:'mode',label:'حالت (manual / auto)',hint:'manual'}
   ]},
   logs: { title: 'گزارش رویدادها', fields: [
@@ -63,7 +63,7 @@ export default function ResourceManager({ resource, theme }: { resource: string;
         else if (raw.trim()) data[field.key] = Number(raw);
       }
       else if (field.kind === 'list') data[field.key] = raw.split(',').map(x => x.trim()).filter(Boolean);
-      else data[field.key] = raw.trim() || (field.key === 'platform' ? 'manual' : field.key === 'start_time' ? '08:00' : field.key === 'end_time' ? '09:00' : field.key === 'mode' ? 'manual' : field.key === 'status' ? 'pending' : '');
+      else data[field.key] = raw.trim() || (field.key === 'platform' ? 'روبیکا' : field.key === 'start_time' ? '08:00' : field.key === 'end_time' ? '09:00' : field.key === 'mode' ? 'manual' : field.key === 'status' ? 'pending' : '');
     }
     if (resource === 'groups') data.enabled = true;
     if (resource === 'schedules' || resource === 'rules') data.enabled = true;
