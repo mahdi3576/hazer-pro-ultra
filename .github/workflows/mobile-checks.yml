@@ -12,6 +12,7 @@ on:
       - ".github/workflows/mobile-checks.yml"
   pull_request:
     paths:
+      - "desktop/**"
       - "mobile/**"
       - "backend/**"
       - "docs/**"
@@ -68,6 +69,19 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Run API tests
         run: pytest -q
+
+  desktop-tests:
+    name: Desktop unit tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install desktop dependencies
+        run: python -m pip install -r desktop/requirements.txt
+      - name: Run desktop tests
+        run: python -m unittest -v
 
   eas-build:
     name: Optional EAS native build
