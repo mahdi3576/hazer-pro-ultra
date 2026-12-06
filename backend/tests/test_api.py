@@ -47,3 +47,22 @@ def test_login_rejects_bad_password():
     register("login@example.com")
     response = client.post("/api/v1/auth/login", json={"email":"login@example.com","password":"wrong"})
     assert response.status_code == 401
+
+def test_excluded_keywords_override_included_keywords():
+    account = register("rules@example.com")
+    headers = {"Authorization": f"Bearer {account.json()['access_token']}"}
+    rule = client.post("/api/v1/rules", headers=headers, json={
+        "title": "قانون حضور",
+        "include_keywords": ["حاضر"],
+        "exclude_keywords": ["غایب"],
+        "mode": "manual",
+        "enabled": True
+    })
+    assert rule.status_code == 201
+    result = client.post("/api/v1/rules/evaluate", headers=headers, json={
+        "rule_id": rule.json()["id"],
+        "text": "من حاضر هستم اما غایب نیستم"
+    })
+    assert result.status_code == 200
+    assert result.json()["decision"] == "excluded"
+    assert result.json()["action_taken"] is False
