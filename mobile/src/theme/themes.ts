@@ -15,8 +15,7 @@ export type HazerTheme = {
   border: string;
 };
 
-// Aurora, Graphite and Platinum are initial coordinated mobile palettes.
-// Replace their values with the exact desktop tokens when those source tokens are confirmed.
+// Aurora, Graphite and Platinum tokens are aligned with the desktop CSS theme definitions.
 export const themes: Record<ThemeId, HazerTheme> = {
   aurora: {
     id: 'aurora', name: 'Obsidian Aurora',
