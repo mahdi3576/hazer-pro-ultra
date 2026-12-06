@@ -18,6 +18,13 @@ from .security import hash_password, verify_password, create_access_token, new_r
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    if settings.environment.lower() == "production":
+        if settings.jwt_secret == "development-only-change-me" or len(settings.jwt_secret) < 32:
+            raise RuntimeError("Production requires a unique JWT_SECRET with at least 32 characters.")
+        if settings.database_url.startswith("sqlite"):
+            raise RuntimeError("Production requires PostgreSQL or another managed SQL database.")
+        if "*" in settings.allowed_origins:
+            raise RuntimeError("Production CORS origins must be explicitly restricted.")
     Base.metadata.create_all(bind=engine)
     yield
 
