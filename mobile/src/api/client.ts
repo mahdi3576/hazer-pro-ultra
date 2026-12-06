@@ -43,6 +43,7 @@ export const api = {
     request<any>(`/${resource}/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
   remove: (resource: string, id: number) => request<void>(`/${resource}/${id}`, { method: 'DELETE' }),
   analytics: () => request<Record<string, number | string>>('/analytics/summary'),
+  desktopSyncStatus: () => request<{updated_at:string|null;groups:number;rules:number;schedules:number;payload:Record<string,any>}>('/sync/desktop'),
   exportBackup: () => request<Record<string, any>>('/backup/export'),
   importBackup: (data: Record<string, any>) => request<Record<string, any>>('/backup/import', { method: 'POST', body: JSON.stringify(data) }),
   markNotificationRead: (id: number) => request(`/notifications/${id}/read`, { method: 'POST' }),
