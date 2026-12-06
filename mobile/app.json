@@ -18,7 +18,13 @@
       }
     },
     "plugins": [
-      "expo-font"
-    ]
+      "expo-font",
+      "expo-notifications"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "[fill-in-eas-project-id]"
+      }
+    }
   }
 }
