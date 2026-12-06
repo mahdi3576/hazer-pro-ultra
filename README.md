@@ -2,7 +2,7 @@
 
 **Persian-first desktop control center for Windows.**
 
-HAZER Pro Ultra is a local desktop application for managing configured groups, schedules, keyword-based poll workflows, activity logs, themes, and backups. The desktop project is independent from the HAZER mobile application.
+HAZER Pro Ultra is a multi-platform project. The Windows desktop application remains the stable 6.0 baseline, while the Android/iOS application is being developed in `mobile/`. The mobile app is an early foundation and is not yet feature-complete or connected to a production backend.
 
 ## Features
 
@@ -65,6 +65,18 @@ The included test report documents unit/syntax checks. These do not replace visu
 - Persian documentation: [README_FA.md](README_FA.md)
 - Version 6.0 release notes: [RELEASE_NOTES_6.0_FA.md](RELEASE_NOTES_6.0_FA.md)
 - Version 6.0 test report: [TEST_REPORT_6.0_FA.md](TEST_REPORT_6.0_FA.md)
+
+## Repository layout
+
+- `mobile/` — React Native + Expo application for Android and iOS (initial foundation)
+- `.github/workflows/build-windows.yml` — existing Windows desktop build
+- `.github/workflows/mobile-checks.yml` — mobile TypeScript and Expo export checks
+
+The existing desktop source layout and Windows release workflow are intentionally preserved during the mobile integration.
+
+## Mobile development
+
+See [mobile/README.md](mobile/README.md) for setup and current implementation status.
 
 ## Version
 
