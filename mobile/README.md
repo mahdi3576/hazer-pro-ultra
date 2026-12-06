@@ -1,39 +1,65 @@
 # HAZER Pro Ultra Mobile
 
-React Native + Expo + TypeScript application for Android and iOS.
+Native Android/iOS client built with Expo, React Native and TypeScript.
 
-## Current status
+## Folder map
 
-This is the initial mobile foundation (0.1.0): RTL app shell, premium dashboard direction, and centralized ten-theme registry. Group management, polling, scheduling, authentication, cloud sync, real push delivery, and Rubika/Shad adapters are not yet implemented.
+- `App.tsx` — Expo entry point
+- `src/App.tsx` — authenticated RTL app shell and bottom navigation
+- `src/api/client.ts` — REST client and secure token storage
+- `src/components/ResourceManager.tsx` — CRUD for groups, polls, schedules, keyword rules and logs
+- `src/screens/AuthScreen.tsx` — sign-in, registration and email-token password reset
+- `src/screens/DashboardScreen.tsx` — personal/admin analytics
+- `src/screens/SettingsScreen.tsx` — ten themes, notification center, Expo push registration, JSON backup/restore and sign-out
+- `src/theme/themes.ts` — centralized design tokens matching desktop Aurora/Graphite/Platinum CSS colors
 
-## Requirements
+## Requirements and local run
 
-- Node.js LTS
-- npm
-- Expo Go for quick device preview, or an Android/iOS development build
+Node.js 22 LTS, npm, and Expo Go or a development build:
 
-## Run locally
-
-```bash
+```powershell
 cd mobile
+Copy-Item .env.example .env
 npm install
 npx expo start
 ```
 
-## Checks
+Set `EXPO_PUBLIC_API_BASE_URL` to the reachable API host. On a physical phone, do not use `localhost`; use your computer's LAN IP or a deployed HTTPS API.
 
-```bash
-npm run typecheck
-npm run export:android
+## Backend
+
+Run the API from the repository root with Docker Compose, or follow `../backend/README.md`. The app needs the API reachable over the network. The first registered account becomes the initial administrator; all resource queries are owner-scoped by the backend.
+
+## Android and iOS builds
+
+```powershell
+npm install -g eas-cli
+eas login
+eas build:configure
 ```
 
-## Theme configuration
+Set the generated EAS project ID in `app.json`. Build an installable Android APK with `eas build --profile preview --platform android`. Production Android uses AAB. iOS distribution requires Apple Developer signing credentials and App Store Connect setup.
 
-Edit `src/theme/themes.ts`. The Aurora, Graphite, and Platinum mobile palettes are coordinated starting values; exact parity with the desktop palette requires importing/confirming the canonical desktop color tokens.
+GitHub Actions can run an optional EAS preview build when repository variable `EAS_BUILD_ENABLED=true` and secret `EAS_TOKEN` are configured. Select android, ios or all when manually starting the workflow.
 
-## Configuration and security
+## Push notifications
 
-- Never commit Firebase service credentials, signing keys, API secrets, or production environment files.
-- Real push notifications require Firebase/Expo configuration and a development or production build; they do not work as a fully functional push service in a generic preview.
-- Backend authentication, first-user administrator assignment, authorization, and per-user data isolation must be enforced server-side.
-- Provider adapters must not claim live Rubika or Shad compatibility until implemented and tested.
+The app requests notification permission, obtains an Expo push token, and registers it with the API. Real delivery requires an EAS development/production build and configured FCM/APNs credentials. Expo Go is not a production push test environment.
+
+## Implemented
+
+- Email/password login and registration, Argon2-backed API auth and secure device token storage
+- Email reset request and token-based password change (SMTP must be configured on the backend)
+- Groups, polls, schedules, rules and activity logs with create/read/update/delete
+- Rule evaluation: excluded keywords override included keywords; manual matches require confirmation; the tester never takes an action
+- Admin system-wide and regular-user personal analytics
+- Ten selectable themes with local persistence
+- Push token registration, notification list/read state and test push request
+- JSON backup export/share and file-based restore
+
+## Not yet production-complete
+
+- Desktop/mobile live data synchronization adapter is not yet integrated.
+- Rubika/Shad live provider integration is not implemented or verified.
+- Push delivery receipts/retry queue, database migrations, API rate limiting and production monitoring need hardening.
+- A successful CI run and native store-ready build must be confirmed by GitHub Actions/EAS; this repository does not claim either before those checks pass.
