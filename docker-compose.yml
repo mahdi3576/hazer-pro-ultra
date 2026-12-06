@@ -3,7 +3,7 @@ services:
     build: ./backend
     environment:
       ENVIRONMENT: ${HAZER_ENVIRONMENT:-development}
-      DATABASE_URL: sqlite:////app/data/hazer.db
+      DATABASE_URL: ${HAZER_DATABASE_URL:-sqlite:////app/data/hazer.db}
       JWT_SECRET: ${HAZER_JWT_SECRET:-development-only-change-me}
       CORS_ORIGINS: ${HAZER_CORS_ORIGINS:-http://localhost:8081}
       SMTP_HOST: ${SMTP_HOST:-}
