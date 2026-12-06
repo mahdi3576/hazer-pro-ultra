@@ -135,6 +135,10 @@ def validate_related_owner(resource: str, data: dict, user: User, db: Session):
         if not group:
             raise HTTPException(404, "گروه پیدا نشد")
 
+@app.get("/api/v1/notifications", response_model=list[NotificationOut])
+def list_notifications_primary(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    return db.scalars(select(Notification).where(Notification.owner_id == user.id).order_by(Notification.id.desc()).limit(100)).all()
+
 @app.get("/api/v1/{resource}")
 def list_resources(resource: str, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     model = RESOURCE_MODELS.get(resource)
@@ -281,4 +285,8 @@ def mark_notification_read(notification_id: int, db: Session = Depends(get_db), 
 
 @app.get("/api/v1/admin/users")
 def admin_users(db: Session = Depends(get_db), admin: User = Depends(require_admin)):
-    return db.scalars(select(User).order_by(User.id.desc()).limit(500)).all()
+    return [
+        {"id": row.id, "email": row.email, "display_name": row.display_name,
+         "role": row.role, "is_active": row.is_active, "created_at": row.created_at}
+        for row in db.scalars(select(User).order_by(User.id.desc()).limit(500)).all()
+    ]
