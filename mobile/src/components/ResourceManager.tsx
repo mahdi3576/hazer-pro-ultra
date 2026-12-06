@@ -35,6 +35,8 @@ export default function ResourceManager({ resource, theme }: { resource: string;
   const [editing, setEditing] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [sampleText, setSampleText] = useState('');
+  const [evaluation, setEvaluation] = useState<any>(null);
 
   const load = useCallback(async () => {
     setBusy(true); setError('');
@@ -46,13 +48,22 @@ export default function ResourceManager({ resource, theme }: { resource: string;
   useEffect(() => { setValues({}); setEditing(null); load(); }, [load]);
 
   const reset = () => { setValues({}); setEditing(null); };
+  const evaluate = async () => {
+    const rule = rows.find(row => row.enabled !== false);
+    if (!rule) { Alert.alert('قانونی وجود ندارد', 'ابتدا یک قانون فعال ثبت کنید.'); return; }
+    try { setEvaluation(await api.evaluateRule(rule.id, sampleText)); }
+    catch (e) { Alert.alert('خطا', e instanceof Error ? e.message : 'آزمایش قانون ناموفق بود'); }
+  };
   const save = async () => {
     const data: Record<string, any> = {};
     for (const field of definition.fields) {
       const raw = values[field.key] ?? '';
-      if (field.kind === 'number') data[field.key] = raw.trim() ? Number(raw) : null;
+      if (field.kind === 'number') {
+        if (field.key === 'day_of_week') data[field.key] = raw.trim() ? Number(raw) : 0;
+        else if (raw.trim()) data[field.key] = Number(raw);
+      }
       else if (field.kind === 'list') data[field.key] = raw.split(',').map(x => x.trim()).filter(Boolean);
-      else data[field.key] = raw.trim();
+      else data[field.key] = raw.trim() || (field.key === 'platform' ? 'manual' : field.key === 'start_time' ? '08:00' : field.key === 'end_time' ? '09:00' : field.key === 'mode' ? 'manual' : field.key === 'status' ? 'pending' : '');
     }
     if (resource === 'groups') data.enabled = true;
     if (resource === 'schedules' || resource === 'rules') data.enabled = true;
@@ -107,6 +118,12 @@ export default function ResourceManager({ resource, theme }: { resource: string;
           {editing !== null && <Pressable onPress={reset} style={[styles.secondary,{borderColor:theme.border}]}><Text style={{color:theme.text}}>لغو</Text></Pressable>}
         </View>
       </View>
+      {resource === 'rules' && <View style={[styles.form,{backgroundColor:theme.surface,borderColor:theme.border}]}>
+        <Text style={[styles.formTitle,{color:theme.text}]}>آزمایش قانون کلیدواژه</Text>
+        <TextInput value={sampleText} onChangeText={setSampleText} placeholder="متن نمونه را وارد کنید…" placeholderTextColor={theme.muted} multiline textAlign="right" style={[styles.input,{color:theme.text,borderColor:theme.border,backgroundColor:theme.background,minHeight:70}]}/>
+        <Pressable onPress={evaluate} style={[styles.primary,{backgroundColor:theme.primary,marginTop:10}]}><Text style={styles.primaryText}>بررسی متن</Text></Pressable>
+        {evaluation && <Text style={{color:evaluation.eligible?theme.accent:'#F87171',textAlign:'right',marginTop:12,fontSize:12}}>{evaluation.decision==='excluded'?'رد شد؛ کلیدواژه ممنوع پیدا شد.':evaluation.decision==='needs_confirmation'?'منطبق است؛ نیازمند تأیید دستی.':evaluation.decision==='eligible'?'با قانون خودکار منطبق است.':'هیچ کلیدواژه مجازی پیدا نشد.'}{"\\n"}این آزمایش هیچ اقدامی انجام نمی‌دهد.</Text>}
+      </View>}
       <View style={styles.listHead}>
         <Text style={[styles.formTitle,{color:theme.text}]}>موارد ثبت‌شده ({rows.length})</Text>
         <Pressable onPress={load}><Text style={{color:theme.accent}}>به‌روزرسانی</Text></Pressable>
