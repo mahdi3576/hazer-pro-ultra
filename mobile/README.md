@@ -59,7 +59,7 @@ The app requests notification permission, obtains an Expo push token, and regist
 
 ## Not yet production-complete
 
-- Desktop/mobile live data synchronization adapter is not yet integrated.
+- Desktop/mobile shared data is available through the API. Desktop uses the manual `desktop/sync_cli.py push|pull` bridge; background sync and automatic conflict resolution are not implemented.
 - Rubika/Shad live provider integration is not implemented or verified.
 - Push delivery receipts/retry queue, database migrations, API rate limiting and production monitoring need hardening.
 - A successful CI run and native store-ready build must be confirmed by GitHub Actions/EAS; this repository does not claim either before those checks pass.
