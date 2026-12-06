@@ -8,6 +8,8 @@ Windows desktop application source, separated from the mobile and backend module
 - `run.bat` — local Windows launcher
 - `build.bat` — PyInstaller build script
 - `tests.py` — desktop unit tests
+- `sync_client.py` and `sync_cli.py` — optional cloud snapshot sync
+- `SYNC_FA.md` — Persian sync guide
 - `README_FA.md` — Persian user guide
 - `RELEASE_NOTES_6.0_FA.md` — baseline release notes
 - `TEST_REPORT_6.0_FA.md` — recorded test report
