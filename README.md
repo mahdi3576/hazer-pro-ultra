@@ -87,7 +87,7 @@ The first registered account becomes the initial administrator. Role assignment 
 - Production deployment requires PostgreSQL, HTTPS, a strong JWT secret, restricted CORS, SMTP, database backups and platform push credentials.
 - The mobile client manages HAZER configuration and does not cast votes.
 - Live Rubika/Shad adapters are not implemented or verified.
-- Desktop remains local-first; the desktop-to-cloud synchronization adapter is a separate pending milestone. Do not treat cloud sync as active yet.
+- Desktop cloud snapshot sync is available through `python desktop/sync_cli.py --api https://YOUR-API-HOST push|pull`. It is a manual operation, not background sync; make a local backup before pulling. Mobile groups/rules/schedules are stored in the same API and are included when the desktop pulls.
 
 ## Checks
 
