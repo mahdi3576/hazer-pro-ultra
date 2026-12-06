@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "HAZER Pro Ultra",
+    "slug": "hazer-pro-ultra",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "scheme": "hazer",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.mahdi3576.hazer"
+    },
+    "android": {
+      "package": "com.mahdi3576.hazer",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B1120"
+      }
+    },
+    "plugins": [
+      "expo-notifications"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "[fill-in-eas-project-id]"
+      }
+    }
+  }
+}

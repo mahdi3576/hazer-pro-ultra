@@ -29,11 +29,11 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
+          python -m pip install -r desktop/requirements.txt
 
       - name: Build executable
         run: |
-          python -m PyInstaller --noconfirm --clean --onefile --windowed --name HAZER-Pro-Ultra --collect-all playwright hazer_bot.py
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name HAZER-Pro-Ultra --collect-all playwright desktop/hazer_bot.py
 
       - name: Upload executable to GitHub Release
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
