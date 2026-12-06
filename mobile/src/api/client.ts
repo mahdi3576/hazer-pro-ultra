@@ -43,8 +43,8 @@ export const api = {
   remove: (resource: string, id: number) => request<void>(`/${resource}/${id}`, { method: 'DELETE' }),
   analytics: () => request<Record<string, number | string>>('/analytics/summary'),
   exportBackup: () => request<Record<string, any>>('/backup/export'),
-  importBackup: (data: Record<string, any>) =>
-    request<Record<string, any>>('/backup/import', { method: 'POST', body: JSON.stringify(data) }),
+  importBackup: (data: Record<string, any>) => request<Record<string, any>>('/backup/import', { method: 'POST', body: JSON.stringify(data) }),
+  markNotificationRead: (id: number) => request(`/notifications/${id}/read`, { method: 'POST' }),
   registerDevice: (token: string, platform: 'ios' | 'android') =>
     request('/notifications/device', { method: 'POST', body: JSON.stringify({ token, platform }) }),
   testPush: () => request('/notifications/test', { method: 'POST' }),
