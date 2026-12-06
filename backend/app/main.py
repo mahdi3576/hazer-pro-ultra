@@ -146,7 +146,7 @@ def validate_related_owner(resource: str, data: dict, user: User, db: Session):
 def split_terms(value):
     if isinstance(value, list):
         return [str(x).strip() for x in value if str(x).strip()]
-    return [part.strip() for part in re.split(r"[,;،\\n]+", str(value or "")) if part.strip()]
+    return [part.strip() for part in re.split(r"[,;،\n]+", str(value or "")) if part.strip()]
 
 def desktop_platform(value: str) -> str:
     aliases = {"rubika": "روبیکا", "shad": "شاد"}
