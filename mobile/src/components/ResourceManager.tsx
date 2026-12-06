@@ -29,7 +29,7 @@ const definitions: Record<string, { title: string; fields: Field[] }> = {
 };
 
 export default function ResourceManager({ resource, theme }: { resource: string; theme: HazerTheme }) {
-  const definition = definitions[resource];
+  const definition = definitions[resource] ?? definitions.groups;
   const [rows, setRows] = useState<any[]>([]);
   const [values, setValues] = useState<Record<string,string>>({});
   const [editing, setEditing] = useState<number | null>(null);
