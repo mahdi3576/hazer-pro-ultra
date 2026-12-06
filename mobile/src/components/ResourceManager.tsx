@@ -132,7 +132,7 @@ export default function ResourceManager({ resource, theme }: { resource: string;
       {error ? <Text style={{color:'#F87171',textAlign:'right',marginVertical:8}}>{error}</Text> : null}
       {rows.map(row=>(
         <View key={row.id} style={[styles.item,{backgroundColor:theme.surface,borderColor:theme.border}]}>
-          <Text style={[styles.itemTitle,{color:theme.text}]}>{row.title || row.name || row.event || `مورد ${row.id}`}</Text>
+          <Text style={[styles.itemTitle,{color:theme.text}]}>{row.title || row.name || row.event || `مورد ${row.id}`}</Text><Text style={[styles.itemMeta,{color:theme.accent}]}>شناسه: {row.id}</Text>
           <Text style={[styles.itemMeta,{color:theme.muted}]}>{row.details || row.notes || (row.created_at ? new Date(row.created_at).toLocaleString('fa-IR') : '')}</Text>
           <View style={styles.itemActions}>
             <Pressable onPress={()=>startEdit(row)} style={[styles.smallButton,{borderColor:theme.border}]}><Text style={{color:theme.accent}}>ویرایش</Text></Pressable>
