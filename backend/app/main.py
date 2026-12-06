@@ -131,7 +131,7 @@ REQUIRED_FIELDS = {
 }
 
 def validate_related_owner(resource: str, data: dict, user: User, db: Session):
-    if resource in {"polls", "schedules"} and data.get("group_id") is not None:
+    if resource in {"polls", "schedules", "rules"} and data.get("group_id") is not None:
         group = db.scalar(select(Group).where(Group.id == data["group_id"], Group.owner_id == user.id))
         if not group:
             raise HTTPException(404, "گروه پیدا نشد")
