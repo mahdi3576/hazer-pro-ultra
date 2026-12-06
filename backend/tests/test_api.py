@@ -97,3 +97,21 @@ def test_desktop_snapshot_maps_shared_groups_rules_and_schedules():
     assert "گروه همگام" in result["payload"]["chat_store"]["روبیکا"]["chats"]
     assert result["groups"] == 1
     assert result["schedules"] == 1
+
+def test_backup_restore_remaps_group_foreign_keys():
+    account = register("backup@example.com")
+    headers = {"Authorization": f"Bearer {account.json()['access_token']}"}
+    group = client.post("/api/v1/groups", headers=headers, json={"name":"گروه نسخه پشتیبان","platform":"روبیکا"}).json()
+    group_id = group["id"]
+    client.post("/api/v1/polls", headers=headers, json={"title":"نظرسنجی آزمایشی","group_id":group_id,"options":["بله","خیر"]})
+    client.post("/api/v1/schedules", headers=headers, json={"title":"برنامه آزمایشی","group_id":group_id,"day_of_week":1,"start_time":"08:00","end_time":"09:00"})
+    client.post("/api/v1/rules", headers=headers, json={"title":"قانون گروه","group_id":group_id,"include_keywords":["حاضر"],"exclude_keywords":["غایب"]})
+    backup = client.get("/api/v1/backup/export", headers=headers).json()
+    assert backup["groups"][0]["source_id"] == group_id
+    restored = client.post("/api/v1/backup/import", headers=headers, json=backup)
+    assert restored.status_code == 200
+    groups = client.get("/api/v1/groups", headers=headers).json()
+    new_group = next(row for row in groups if row["id"] != group_id and row["name"] == "گروه نسخه پشتیبان")
+    for resource in ("polls", "schedules", "rules"):
+        rows = client.get(f"/api/v1/{resource}", headers=headers).json()
+        assert any(row.get("group_id") == new_group["id"] for row in rows)
