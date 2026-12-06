@@ -38,6 +38,7 @@ export const api = {
   list: (resource: string) => request<any[]>(`/${resource}`),
   create: (resource: string, data: Record<string, unknown>) =>
     request<any>(`/${resource}`, { method: 'POST', body: JSON.stringify(data) }),
+  evaluateRule: (rule_id: number, text: string) => request<any>('/rules/evaluate', { method: 'POST', body: JSON.stringify({ rule_id, text }) }),
   update: (resource: string, id: number, data: Record<string, unknown>) =>
     request<any>(`/${resource}/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
   remove: (resource: string, id: number) => request<void>(`/${resource}/${id}`, { method: 'DELETE' }),
