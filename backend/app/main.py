@@ -135,6 +135,31 @@ def validate_related_owner(resource: str, data: dict, user: User, db: Session):
         if not group:
             raise HTTPException(404, "گروه پیدا نشد")
 
+def normalize_keyword(value: str) -> str:
+    return value.casefold().replace("ي", "ی").replace("ك", "ک").replace("\u200c", "").strip()
+
+@app.post("/api/v1/rules/evaluate")
+def evaluate_rule(payload: dict = Body(...), db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    rule_id = payload.get("rule_id")
+    text_value = payload.get("text", "")
+    if not isinstance(rule_id, int) or not isinstance(text_value, str) or len(text_value) > 5000:
+        raise HTTPException(422, "شناسه قانون یا متن ورودی معتبر نیست")
+    rule = db.scalar(select(Rule).where(Rule.id == rule_id, Rule.owner_id == user.id, Rule.enabled.is_(True)))
+    if not rule:
+        raise HTTPException(404, "قانون فعال پیدا نشد")
+    normalized_text = normalize_keyword(text_value)
+    excluded = [word for word in rule.exclude_keywords if normalize_keyword(word) and normalize_keyword(word) in normalized_text]
+    included = [word for word in rule.include_keywords if normalize_keyword(word) and normalize_keyword(word) in normalized_text]
+    eligible = bool(included) and not excluded
+    return {
+        "eligible": eligible,
+        "mode": rule.mode,
+        "decision": "excluded" if excluded else ("needs_confirmation" if eligible and rule.mode == "manual" else ("eligible" if eligible else "no_match")),
+        "matched_include": included,
+        "matched_exclude": excluded,
+        "action_taken": False
+    }
+
 @app.get("/api/v1/notifications", response_model=list[NotificationOut])
 def list_notifications_primary(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     return db.scalars(select(Notification).where(Notification.owner_id == user.id).order_by(Notification.id.desc()).limit(100)).all()
