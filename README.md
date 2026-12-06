@@ -119,4 +119,4 @@ GitHub Actions runs backend tests and mobile typecheck/export on relevant pushes
 - Mobile guide: `mobile/README.md`
 - Shared backup contract: `shared/schemas/backup-v1.schema.json`
 
-Desktop baseline: `6.0.0`. Mobile/API development version: `0.2.0`.
+Desktop baseline: `6.0.0`. Mobile version: `0.1.0`; API version: `0.2.0`.
