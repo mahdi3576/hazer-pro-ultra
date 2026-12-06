@@ -66,3 +66,34 @@ def test_excluded_keywords_override_included_keywords():
     assert result.status_code == 200
     assert result.json()["decision"] == "excluded"
     assert result.json()["action_taken"] is False
+
+def test_desktop_snapshot_maps_shared_groups_rules_and_schedules():
+    account = register("sync@example.com")
+    headers = {"Authorization": f"Bearer {account.json()['access_token']}"}
+    snapshot = {
+        "backup_meta": {"product": "HAZER Pro Ultra", "format": 1},
+        "app": "روبیکا",
+        "include": "حاضر",
+        "exclude": "غایب",
+        "interval": "5",
+        "approvals_enabled": True,
+        "chat_store": {
+            "روبیکا": {
+                "chats": ["گروه همگام"],
+                "selected": ["گروه همگام"],
+                "sched": {
+                    "on": True,
+                    "week": [[{"chat": "گروه همگام", "from": "08:00", "to": "09:00"}], [], [], [], [], [], []]
+                }
+            }
+        },
+        "group_rules": {"گروه همگام": {"include": "حاضر", "exclude": "غایب"}}
+    }
+    pushed = client.put("/api/v1/sync/desktop", headers=headers, json={"payload": snapshot})
+    assert pushed.status_code == 200
+    pulled = client.get("/api/v1/sync/desktop", headers=headers)
+    assert pulled.status_code == 200
+    result = pulled.json()
+    assert "گروه همگام" in result["payload"]["chat_store"]["روبیکا"]["chats"]
+    assert result["groups"] == 1
+    assert result["schedules"] == 1
