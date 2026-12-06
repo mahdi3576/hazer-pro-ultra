@@ -63,7 +63,7 @@ export default function ResourceManager({ resource, theme }: { resource: string;
         if (field.key === 'day_of_week') data[field.key] = raw.trim() ? Number(raw) : 0;
         else if (raw.trim()) data[field.key] = Number(raw);
       }
-      else if (field.kind === 'list') data[field.key] = raw.split(',').map(x => x.trim()).filter(Boolean);
+      else if (field.kind === 'list') data[field.key] = raw.split(/[,،;]+/).map(x => x.trim()).filter(Boolean);
       else data[field.key] = raw.trim() || (field.key === 'platform' ? 'روبیکا' : field.key === 'start_time' ? '08:00' : field.key === 'end_time' ? '09:00' : field.key === 'mode' ? 'manual' : field.key === 'status' ? 'pending' : '');
     }
     if (['groups','schedules','rules'].includes(resource)) data.enabled = enabled;
