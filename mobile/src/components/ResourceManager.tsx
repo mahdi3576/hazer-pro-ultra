@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { api } from '../api/client';
 import type { HazerTheme } from '../theme/themes';
 
@@ -37,6 +37,7 @@ export default function ResourceManager({ resource, theme }: { resource: string;
   const [error, setError] = useState('');
   const [sampleText, setSampleText] = useState('');
   const [evaluation, setEvaluation] = useState<any>(null);
+  const [enabled, setEnabled] = useState(true);
 
   const load = useCallback(async () => {
     setBusy(true); setError('');
@@ -47,7 +48,7 @@ export default function ResourceManager({ resource, theme }: { resource: string;
 
   useEffect(() => { setValues({}); setEditing(null); load(); }, [load]);
 
-  const reset = () => { setValues({}); setEditing(null); };
+  const reset = () => { setValues({}); setEditing(null); setEnabled(true); };
   const evaluate = async () => {
     const rule = rows.find(row => row.enabled !== false);
     if (!rule) { Alert.alert('قانونی وجود ندارد', 'ابتدا یک قانون فعال ثبت کنید.'); return; }
@@ -65,8 +66,7 @@ export default function ResourceManager({ resource, theme }: { resource: string;
       else if (field.kind === 'list') data[field.key] = raw.split(',').map(x => x.trim()).filter(Boolean);
       else data[field.key] = raw.trim() || (field.key === 'platform' ? 'روبیکا' : field.key === 'start_time' ? '08:00' : field.key === 'end_time' ? '09:00' : field.key === 'mode' ? 'manual' : field.key === 'status' ? 'pending' : '');
     }
-    if (resource === 'groups') data.enabled = true;
-    if (resource === 'schedules' || resource === 'rules') data.enabled = true;
+    if (['groups','schedules','rules'].includes(resource)) data.enabled = enabled;
     if (resource === 'polls') data.options = data.options || [];
     try {
       setBusy(true);
@@ -83,7 +83,7 @@ export default function ResourceManager({ resource, theme }: { resource: string;
       const value = row[field.key];
       next[field.key] = Array.isArray(value) ? value.join(', ') : value == null ? '' : String(value);
     }
-    setValues(next); setEditing(row.id);
+    setValues(next); setEnabled(row.enabled !== false); setEditing(row.id);
   };
 
   const remove = (id: number) => Alert.alert('حذف مورد', 'از حذف این مورد مطمئن هستید؟', [
@@ -113,6 +113,7 @@ export default function ResourceManager({ resource, theme }: { resource: string;
             />
           </View>
         ))}
+        {['groups','schedules','rules'].includes(resource) && <View style={styles.toggleRow}><Text style={[styles.label,{color:theme.text,marginBottom:0}]}>فعال باشد</Text><Switch value={enabled} onValueChange={setEnabled} trackColor={{false:theme.border,true:theme.primary}} thumbColor="#FFFFFF"/></View>}
         <View style={styles.actions}>
           <Pressable onPress={save} disabled={busy} style={[styles.primary,{backgroundColor:theme.primary}]}><Text style={styles.primaryText}>{busy?'در حال ذخیره…':editing?'ذخیره تغییرات':'افزودن'}</Text></Pressable>
           {editing !== null && <Pressable onPress={reset} style={[styles.secondary,{borderColor:theme.border}]}><Text style={{color:theme.text}}>لغو</Text></Pressable>}
@@ -150,6 +151,6 @@ const styles=StyleSheet.create({
  form:{borderWidth:1,borderRadius:18,padding:15,marginBottom:22},formTitle:{fontSize:15,fontWeight:'800',textAlign:'right',marginBottom:12},
  field:{marginBottom:12},label:{fontSize:12,textAlign:'right',marginBottom:6,fontWeight:'600'},
  input:{borderWidth:1,borderRadius:12,paddingHorizontal:12,paddingVertical:10,fontSize:13},
- actions:{flexDirection:'row-reverse',gap:9,marginTop:4},primary:{minHeight:46,minWidth:100,borderRadius:12,alignItems:'center',justifyContent:'center',paddingHorizontal:18},primaryText:{color:'#fff',fontWeight:'800'},secondary:{minHeight:46,borderWidth:1,borderRadius:12,alignItems:'center',justifyContent:'center',paddingHorizontal:16},
+ toggleRow:{flexDirection:'row-reverse',alignItems:'center',justifyContent:'space-between',paddingVertical:8},actions:{flexDirection:'row-reverse',gap:9,marginTop:4},primary:{minHeight:46,minWidth:100,borderRadius:12,alignItems:'center',justifyContent:'center',paddingHorizontal:18},primaryText:{color:'#fff',fontWeight:'800'},secondary:{minHeight:46,borderWidth:1,borderRadius:12,alignItems:'center',justifyContent:'center',paddingHorizontal:16},
  listHead:{flexDirection:'row-reverse',justifyContent:'space-between',alignItems:'center',marginBottom:12},item:{borderWidth:1,borderRadius:14,padding:14,marginBottom:9},itemTitle:{fontSize:14,fontWeight:'800',textAlign:'right'},itemMeta:{fontSize:11,textAlign:'right',marginTop:5,lineHeight:19},itemActions:{flexDirection:'row-reverse',gap:8,marginTop:12},smallButton:{minHeight:38,borderWidth:1,borderRadius:10,justifyContent:'center',alignItems:'center',paddingHorizontal:14},empty:{textAlign:'center',padding:22,fontSize:12}
 });
