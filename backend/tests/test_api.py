@@ -2,13 +2,18 @@ import os
 os.environ["DATABASE_URL"] = "sqlite:///./test_hazer.db"
 os.environ["JWT_SECRET"] = "test-secret-that-is-long-enough-for-tests"
 
+import pytest
 from fastapi.testclient import TestClient
 from app.main import app
 from app.database import Base, engine
 
-Base.metadata.drop_all(bind=engine)
-Base.metadata.create_all(bind=engine)
 client = TestClient(app)
+
+@pytest.fixture(autouse=True)
+def clean_database():
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
+    yield
 
 def register(email):
     return client.post("/api/v1/auth/register", json={
@@ -28,6 +33,8 @@ def test_first_account_admin_and_second_user_isolated():
     assert client.get("/api/v1/analytics/summary", headers=ah).json()["scope"] == "system"
     assert client.get("/api/v1/analytics/summary", headers=bh).json()["scope"] == "personal"
     assert client.get("/api/v1/admin/users", headers=bh).status_code == 403
+    admin_users = client.get("/api/v1/admin/users", headers=ah).json()
+    assert "password_hash" not in admin_users[0]
 
 def test_owner_id_cannot_be_forged():
     response = register("owner@example.com")
