@@ -20,18 +20,18 @@ export type HazerTheme = {
 export const themes: Record<ThemeId, HazerTheme> = {
   aurora: {
     id: 'aurora', name: 'Obsidian Aurora',
-    background: '#080D18', surface: '#111C2E', primary: '#5865F2',
-    accent: '#45D6C5', text: '#F4F7FF', muted: '#9AA8BD', border: '#26354B'
+    background: '#070D11', surface: '#111A29', primary: '#3478D9',
+    accent: '#35D6C5', text: '#EEF4FF', muted: '#91A2BD', border: '#263A43'
   },
   graphite: {
     id: 'graphite', name: 'Titanium Graphite',
-    background: '#111315', surface: '#1C2024', primary: '#7C8A99',
-    accent: '#C4D0DC', text: '#F3F5F7', muted: '#A0A8B0', border: '#343B42'
+    background: '#090B0F', surface: '#22262E', primary: '#64748B',
+    accent: '#C3CCD9', text: '#F3F5F7', muted: '#A0A8B0', border: '#3A414D'
   },
   platinum: {
     id: 'platinum', name: 'Arctic Platinum',
-    background: '#F5F7FA', surface: '#FFFFFF', primary: '#64748B',
-    accent: '#0EA5E9', text: '#172033', muted: '#64748B', border: '#DCE3EB'
+    background: '#EDF2F9', surface: '#FFFFFF', primary: '#3478F6',
+    accent: '#39BFCB', text: '#182235', muted: '#64748B', border: '#D8E1EF'
   },
   'midnight-luxury': {
     id: 'midnight-luxury', name: 'Midnight Luxury',
