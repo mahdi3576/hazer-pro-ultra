@@ -388,10 +388,12 @@ def analytics(db: Session = Depends(get_db), user: User = Depends(get_current_us
 def export_backup(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     backup = {}
     for key, model in RESOURCE_MODELS.items():
-        backup[key] = [
-            {c.name: getattr(row, c.name) for c in model.__table__.columns if c.name not in {"id", "owner_id"}}
-            for row in db.scalars(select(model).where(model.owner_id == user.id)).all()
-        ]
+        backup[key] = []
+        for row in db.scalars(select(model).where(model.owner_id == user.id)).all():
+            item = {c.name: getattr(row, c.name) for c in model.__table__.columns if c.name not in {"id", "owner_id"}}
+            if key == "groups":
+                item["source_id"] = row.id
+            backup[key].append(item)
     backup["schema_version"] = 1
     return backup
 
@@ -400,6 +402,7 @@ def import_backup(payload: dict = Body(...), db: Session = Depends(get_db), user
     if payload.get("schema_version") != 1:
         raise HTTPException(400, "نسخه فایل پشتیبان پشتیبانی نمی‌شود")
     created = {}
+    group_id_map = {}
     for resource, model in RESOURCE_MODELS.items():
         items = payload.get(resource, [])
         if not isinstance(items, list) or len(items) > 1000:
@@ -410,9 +413,22 @@ def import_backup(payload: dict = Body(...), db: Session = Depends(get_db), user
             if not isinstance(item, dict):
                 continue
             data = {k: v for k, v in item.items() if k in allowed}
+            if resource in {"polls", "schedules", "rules"} and data.get("group_id") is not None:
+                old_group_id = data["group_id"]
+                mapped_group_id = group_id_map.get(old_group_id)
+                if mapped_group_id is None:
+                    existing_group = db.scalar(select(Group).where(Group.id == old_group_id, Group.owner_id == user.id))
+                    mapped_group_id = existing_group.id if existing_group else None
+                if mapped_group_id is None:
+                    raise HTTPException(400, "گروه مرجع در فایل پشتیبان پیدا نشد")
+                data["group_id"] = mapped_group_id
             if REQUIRED_FIELDS[resource].issubset(data):
                 validate_related_owner(resource, data, user, db)
-                db.add(model(owner_id=user.id, **data))
+                row = model(owner_id=user.id, **data)
+                db.add(row)
+                db.flush()
+                if resource == "groups" and item.get("source_id") is not None:
+                    group_id_map[int(item["source_id"])] = row.id
                 created[resource] += 1
     db.commit()
     return {"created": created}
