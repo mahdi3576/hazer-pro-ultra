@@ -53,6 +53,7 @@ class Schedule(OwnedMixin, Base):
 
 class Rule(OwnedMixin, Base):
     __tablename__ = "rules"
+    group_id: Mapped[int | None] = mapped_column(ForeignKey("groups.id", ondelete="SET NULL"), nullable=True)
     title: Mapped[str] = mapped_column(String(160))
     include_keywords: Mapped[list] = mapped_column(JSON, default=list)
     exclude_keywords: Mapped[list] = mapped_column(JSON, default=list)
@@ -84,3 +85,10 @@ class PasswordResetToken(Base):
     token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class DesktopSnapshot(Base):
+    __tablename__ = "desktop_snapshots"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    payload: Mapped[dict] = mapped_column(JSON, default=dict)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
