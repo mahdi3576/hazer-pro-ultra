@@ -9,7 +9,7 @@ FastAPI backend shared by the mobile app and future desktop sync adapter.
 - `app/models.py` — users, groups, polls, schedules, rules, logs, devices, notifications
 - `app/security.py` — Argon2 password hashing and signed access tokens
 - `app/deps.py` — authenticated user and administrator dependencies
-- `app/main.py` — REST API, ownership checks, backup, analytics, push registration
+- `app/main.py` — REST API, ownership checks, backup, analytics, push registration and desktop sync bridge
 
 ## Run locally
 
@@ -40,4 +40,4 @@ The app registers Expo push tokens. The test endpoint submits notifications thro
 
 ## Current implementation boundary
 
-The backend stores configuration and records for HAZER. It does not automate votes, log into Rubika/Shad, or claim provider API integration. The desktop client is not yet connected to this API; shared sync requires a separately tested desktop adapter.
+The backend stores configuration and records for HAZER. It does not automate votes, log into Rubika/Shad, or claim provider API integration. The desktop CLI adapter can push/pull a per-user desktop snapshot. The bridge also maps groups, group rules and weekly schedules to the shared API records so mobile edits can be pulled back into desktop. It is manual, not background sync; conflict resolution is not implemented.
