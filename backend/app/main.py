@@ -180,6 +180,7 @@ def get_desktop_sync(db: Session = Depends(get_db), user: User = Depends(get_cur
         if rule.group_id is None and rule.title == "__global__":
             payload["include"] = ", ".join(rule.include_keywords or [])
             payload["exclude"] = ", ".join(rule.exclude_keywords or [])
+            payload["approvals_enabled"] = rule.mode != "auto"
         elif rule.group_id in group_by_id:
             group_rules[group_by_id[rule.group_id].name] = {
                 "include": ", ".join(rule.include_keywords or []),
