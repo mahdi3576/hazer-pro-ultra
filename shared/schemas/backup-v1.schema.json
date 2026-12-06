@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hazer.local/schemas/backup-v1.schema.json",
+  "title": "HAZER Backup v1",
+  "type": "object",
+  "required": ["schema_version", "groups", "polls", "schedules", "rules", "logs"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "groups": { "type": "array", "items": { "type": "object", "required": ["name"], "properties": { "name": {"type":"string"}, "platform": {"type":"string"}, "external_id": {"type":"string"}, "enabled": {"type":"boolean"}, "notes": {"type":"string"} }, "additionalProperties": true } },
+    "polls": { "type": "array", "items": { "type": "object", "required": ["title"], "properties": { "title": {"type":"string"}, "group_id": {"type":["integer","null"]}, "options": {"type":"array","items":{"type":"string"}}, "status": {"type":"string"}, "notes": {"type":"string"} }, "additionalProperties": true } },
+    "schedules": { "type": "array", "items": { "type": "object", "required": ["title"], "properties": { "title": {"type":"string"}, "group_id": {"type":["integer","null"]}, "day_of_week": {"type":"integer","minimum":0,"maximum":6}, "start_time": {"type":"string"}, "end_time": {"type":"string"}, "enabled": {"type":"boolean"} }, "additionalProperties": true } },
+    "rules": { "type": "array", "items": { "type": "object", "required": ["title"], "properties": { "title": {"type":"string"}, "include_keywords": {"type":"array","items":{"type":"string"}}, "exclude_keywords": {"type":"array","items":{"type":"string"}}, "mode": {"enum":["manual","auto"]}, "enabled": {"type":"boolean"} }, "additionalProperties": true } },
+    "logs": { "type": "array", "items": { "type": "object", "required": ["event"], "properties": { "event": {"type":"string"}, "details": {"type":"string"}, "level": {"enum":["info","warning","error"]} }, "additionalProperties": true } }
+  },
+  "additionalProperties": false
+}
